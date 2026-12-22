@@ -1,0 +1,307 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.7cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newcommand{\clk}{\operatorname{clk}}
+\newcommand{\file}[1]{\texttt{#1}}
+\title{Counting slow Collatz orbits at the exponent\\ of the stochastic model: a formal proof}
+\author{hmty-CHEN}
+\date{22 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $\tau(n)$ be the number of steps the shortcut Collatz map needs to bring
+$n$ to $1$. For every coefficient $c$ between $2/\log(4/3)=6.952\ldots$ and
+$\Gamma=41.677\ldots$ we prove that at least $X^{E(c)-o(1)}$ integers
+$n\le X$ satisfy $c\log n<\tau(n)<\infty$, where
+$E(c)=1-c\,(\log2-H(\theta_c))$, $\theta_c=(\log2-1/c)/\log3$ and $H$ is the
+binary entropy. This is the exponent suggested by the usual independent
+model of the parity sequence. At $c=7.65$ it is $0.9978$. The count can also
+be deduced on paper from a concurrent theorem of Garcia-Labiad; we give that
+deduction. Our own proof is different. It sharpens one parameter in AxelHu's
+machine-checked argument for extreme stopping times, and it is formalized in
+Lean~4 without unproved assumptions. The result does not bear on whether every
+orbit reaches~$1$.
+\end{abstract}
+
+\section{Statement}
+
+Let $T(n)=n/2$ for even $n$ and $T(n)=(3n+1)/2$ for odd $n$, and let
+$\tau(n)=\inf\{k\ge0:T^k(n)=1\}\in[0,\infty]$. All logarithms are natural. Put
+\[
+ G(v)=v\log v-(v-1)\log(v-1)\quad(v>1),\qquad H(p)=-p\log p-(1-p)\log(1-p),
+\]
+so that $G(v)=vH(1/v)$. Let $u=1.6417\ldots$ be the solution of $G(u)=\log3$
+and $\Gamma=u/(u\log2-\log3)=41.677\ldots$. For $c>1/\log 2$ define
+\[
+ \theta_c=\frac{\log2-1/c}{\log3},\qquad E(c)=1-c\,\bigl(\log2-H(\theta_c)\bigr).
+\]
+
+\begin{theorem}\label{th:main}
+Let $2/\log(4/3)\le c<\Gamma$ and $\alpha<E(c)$. For every $A>1$ and every
+sufficiently large real $X$,
+\[
+ \#\{b\in[X,AX):\ \gcd(b,6)=1,\ c\log b<\tau(b)<\infty\}\ \ge\ X^{\alpha}.
+\]
+\end{theorem}
+
+The threshold for $X$ depends on $c,\alpha,A$ and is not effective. The bound is
+asymptotic only. For $n\le2^{26}$ there are $23{,}642{,}849$ integers with
+$\tau(n)>7.65\log n$, still fewer than $X^{E(c)}\approx6.45\cdot10^7$.
+The function $E$ is $1$ at $2/\log(4/3)$ and tends to $0$ at $\Gamma$.
+Some values are
+\begin{center}
+\begin{tabular}{lrrrrrrr}
+\toprule
+$c$ & 7.2 & 7.65 & 8 & 10 & 15 & 20 & 30\\
+$E(c)$ & 0.99971 & 0.99782 & 0.99529 & 0.96812 & 0.85147 & 0.70672 & 0.38876\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Why this exponent.}
+A convergent orbit of $n$ with $k$ steps, $m$ of them odd, has
+$\log n=k\log2-m\log3-O(\log m)$. If $\tau(n)=c\log n$, then $m/k\to\theta_c$.
+There are about $e^{kH(\theta_c)}$ parity words with this proportion. Each word
+occurs only at targets in one residue class modulo $3^m$, so a given target has about
+$e^{kH(\theta_c)-m\log3}$ of them on average. Dividing the logarithm by $\log n$
+gives $E(c)$. This is the independent model of \cite{LW}. The content of the theorem is that the
+fixed target $1$ has at least its average share, up to $n^{o(1)}$.
+
+\paragraph{Relation to other work.}
+The exponent itself is old as a prediction. In the random walk model of Lagarias
+and Weiss \cite{LW} the expected number of $n\le X$ with $\tau(n)\ge c\log n$ is
+$X^{1-cg(1/c)+o(1)}$, see \cite[Theorem 4.2]{KL}, and $g(1/c)=\log2-H(\theta_c)$ by
+a Legendre transform. Winkler \cite{Wi} writes it
+for a fixed proportion of odd terms and notes that it is a heuristic there.
+
+The main estimate behind Theorem~\ref{th:main} is not new either. Skryl
+\cite{Sk} proved on paper, on 12 December 2026, that the inverse words available
+at the worst target have the full entropy rate, in the sense of exponentially
+weighted sums. Garcia-Labiad \cite{GL} sharpened
+this on 20 December to exact totals. Theorem~5.1 there yields the count in a few
+lines, although neither text states it.
+
+\begin{proof}[Deduction from {\cite[Theorem 5.1]{GL}}]
+Fix $\theta\in(\theta_c,1/u)$ and $0<\beta<G(1/\theta)-\log3$. For large $k$ and
+$d/k\to1/\theta$ the cited theorem gives at least $e^{\beta k}$ integral lists of
+$k$ inverse gaps of total $d$ from the root $5$, with endpoints
+$b=2^d(5-Y)/3^k$ in the class $1$ modulo $6$ and $0<Y<B_0$, where
+$B_0>0$ is as small as we like. The orbit of
+$b$ is at $5$ after $d$ steps and determines the list, so the endpoints are
+distinct. Since $5\to8\to4\to2\to1$ and $1$ never leads to $5$, we get $\tau(b)=d+4$. Also
+$\log b=d\log2-k\log3+O(1)$, so $\tau(b)/\log b\to1/(\log2-\theta\log3)>c$. The
+logarithm of the number of endpoints, divided by $\log b$, tends to at least
+$\beta/(\theta^{-1}\log2-\log3)$. This is as close to $E(c)$ as we like when $\theta$ is
+close to $\theta_c$ and $\beta$ to its bound. Since $\log3/\log2$ is irrational and $B_0$ is small, bounded changes of $d$ and
+$k$ place $b$ in $[X,AX)$.
+\end{proof}
+
+What this note adds is the explicit statement, a second proof by a different and
+rather short route, and a formal verification of it. Weaker explicit exponents
+were known. Applegate and Lagarias \cite{AL} already counted at least a constant times $X^{1/59}$
+convergent integers whose proportion of odd terms is at least $28/59$. Leen
+\cite{Leen} obtained $(1-ca)/(1-\mu a)$ with
+$\mu=2/\log(4/3)$ and $a=\log2-\vartheta\log3$, where $\vartheta$ comes from a
+finite certificate. The certificate of fourier\_wren \cite{Wren} has
+$\vartheta=0.569908$, which gives $0.9124$ at $c=7.65$. The optimal value
+$\vartheta=1/u$, now established in \cite{Sk,GL}, would give $0.9799$. El Jaouhari
+\cite{EJ} states $0.8968$. On the formal side, Skryl
+\cite{Sk} has a Lean theorem, \texttt{common\_clocks}, that gives
+$X^{\delta\log2+o(1)}$ integers in $(X/2,X]$ with
+$\tau(b)/\log b\to\Gamma(1-\delta(6\log2-\log3))+6\delta$ for each fixed
+$0\le\delta<1/(6\log2)$. This is an explicit exponent below $1/6$ for every $c<\Gamma$.
+AxelHu \cite{Ax} proved in Lean
+that some unspecified positive exponent is available for every $c<\Gamma$, and El
+Jaouhari has a Lean proof of a linear count at the endpoint $c=\mu$
+\cite{EJL}, a larger order than Theorem~\ref{th:main} gives at that single point.
+
+\begin{corollary}\label{co:ratio}
+Let $\frac12\le\alpha<1/u=0.60908\ldots$ and
+\[
+ F(\alpha)=1-\frac{\log2-H(\alpha)}{\log2-\alpha\log3}.
+\]
+For every $\beta<F(\alpha)$, every $A>1$ and every sufficiently large $X$, at least
+$X^\beta$ integers $b\in[X,AX)$ prime to $6$ have a finite $\tau(b)$ and more than
+$\alpha\,\tau(b)$ odd terms among the first $\tau(b)$ terms of their orbit.
+\end{corollary}
+
+\begin{proof}
+Let $b$ be such an integer with $\tau(b)=n$ and $m$ odd terms before $1$. Then
+$\log b=n\log2-m\log3-R$, where $R$ is the sum of $\log(1+1/(3x))$ over these odd
+terms $x$. They are distinct and at least $3$, so $0\le R\le\frac16\log(m+1)$. If
+$n>c'\log b$, it follows that $m/n>\theta_{c'}-O(\log n/n)$, and $n\to\infty$ as
+$X\to\infty$. For
+$c=(\log2-\alpha\log3)^{-1}$ we have $\theta_c=\alpha$ and $E(c)=F(\alpha)$. Apply
+Theorem~\ref{th:main} with $c'\in(c,\Gamma)$ close to $c$ and use continuity of $E$.
+\end{proof}
+
+At $\alpha=0.504$ the exponent is $0.99977$, against $0.99315$ in
+\cite[Table~1]{Wi}. Winkler's sharper lower bounds for proportions tending to $\frac12$ are not
+covered by the corollary. As $\varepsilon\to0$ the loss $1-F(\tfrac12+\varepsilon)$ is
+$(4+o(1))\varepsilon^2/\log(4/3)$, the coefficient that \cite{Wi} derives from
+the model.
+
+\section{Inverse words}
+
+We use the coding of \cite{Ax}. A word $w$ of length $l$ is a sequence of $l$
+letters, one for each positive integer cost, and $\clk(w)$ is the sum of the
+costs. Each word is \emph{legal} at exactly one residue class modulo $3^l$.
+Up to a change of at most one in the total cost, a legal word at the target
+$z$ describes an inverse path from $z$ with $l$ odd steps and $\clk(w)$ steps in
+all. The number of words of length $l$ and cost at most $vl$ is
+$e^{(G(v)+o(1))l}$ for $1<v\le2$, so a target has $e^{(G(v)-\log3+o(1))l}$ legal
+ones on average.
+
+\begin{proposition}[Uniform reserve at the entropy rate]\label{pr:reserve}
+Let $1<v\le2$ and $0<r<G(v)-\log3$. For all sufficiently large $l$, every
+target has at least $e^{rl}$ legal words of length $l$ and cost at most $vl$.
+\end{proposition}
+
+AxelHu's Theorem ``Uniform reserve'' is the same statement for \emph{some}
+$r>0$. The proposition also follows from \cite[Theorem 1.1]{GL}, which treats exact totals
+and every $v>u$, by dropping the last gap and translating gap lists into words. The proof below is independent of that paper.
+
+\begin{proof}
+Choose $r<r_1<G(v)-\log3$. By the usual estimate for binomial coefficients
+there are integers $s\ge d\ge2$ with $s/d<v$ such that the menu of $d$-letter words
+of cost $s$ and first cost one has $M=\binom{s-2}{d-2}$ elements and
+\[
+ \sigma:=\log(M/3^d)>r_1d.
+\]
+Fix $C\ge\max(11,s+2\cdot3^d)$, so that every word used below costs at most $C$ per
+letter. Set $Q_l=\lceil e^{r_1l}\rceil$ and let $P_l(x)$ be the mean cost of the $Q_l$
+cheapest legal words of length $l$ at $x$, among words of cost at most $Cl$.
+Since $r_1<\log2$ and every target has at least $2^l$ legal words of cost at
+most $11l$, this is well defined. Also $Q_{l+n}\le Q_lQ_n$, the only
+property of the quota that the prefix inequality of \cite{Ax} uses.
+
+\emph{A typical target.} Take a uniform target of $bd$ ternary digits. AxelHu's
+repaired table assigns to it, block by block, menus whose total cost $T_b$ and
+relative density $\rho_b>0$ satisfy, for each $\eta>0$, a suitable $q\ge1$ and any
+$H_0\ge2\cdot3^d$,
+\[
+ \mathbf E\bigl[T_b-H_0q\log\rho_b\bigr]\le b(s+H_0\eta),
+\]
+and the fibre contains $\rho_be^{b\sigma}$ legal words, all of cost $T_b$. Let
+$\kappa>0$ with $\sigma\ge r_1d+2\kappa$, so $\log Q_{bd}\le(\sigma-\kappa)b$ for large $b$.
+If the fibre has at least $Q_{bd}$ words, then $P_{bd}\le T_b$. If not, then
+$\log\rho_b\le-\kappa b$, and the term $-H_0q\log\rho_b\ge H_0\kappa b$ exceeds the
+trivial bound $P_{bd}\le Cdb$ as soon as $H_0\kappa\ge Cd$. In both cases
+\[
+ P_{bd}\le T_b-H_0q\log\rho_b+H_0q\log\max(1,\rho_b).
+\]
+The last term is $o(b)$ uniformly, by the uniform flatness proposition of
+\cite{Ax}. Letting $b\to\infty$ and then $\eta\to0$, with $H_0$ fixed, gives
+$\limsup\mathbf E P_{bd}/(bd)\le s/d$. In \cite{Ax} the quota is
+at most $e^{b\sigma/2}$; the point is that any fixed $\kappa>0$ suffices.
+
+\emph{Every target.} The extremal principle of \cite{Ax} applied to $P_l$
+converts the bound for the mean into $\limsup_l\sup_xP_l(x)/l\le s/d$. Its
+expansion hypothesis needs an exponential number of prefix words, and
+here there are $Q_l\ge e^{r_1l}$. No other property of the rate enters.
+
+Finally let $s/d<v'<v$. For large $l$ the mean cost of the $Q_l$ words is at most
+$v'l$ at every target, so at least $(1-v'/v)Q_l\ge e^{rl}$ of them cost at most $vl$.
+\end{proof}
+
+\section{From words to integers}
+
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+Let $w=1/\theta_c=c\log3/(c\log2-1)$. The hypothesis on $c$ says $u<w\le2$, and
+\[
+ \frac{w}{w\log2-\log3}=c,\qquad \frac{G(w)-\log3}{w\log2-\log3}=E(c).
+\]
+By continuity we can choose $v\in(u,w)$, and then $r<G(v)-\log3$, with
+$c<v/(v\log2-\log3)$ and $\alpha(v\log2-\log3)<r$. Take one large length $l$ in
+Proposition~\ref{pr:reserve}, at a speed slightly below $v$ and a rate
+slightly above $r$. At each odd target prime to $3$, pad the resulting
+inverse paths to a common total time $h$. Keep the most frequent final label, that
+is, the pair of the time before padding and the last binary digit. This costs a factor $O(h)$ and leaves $K$ distinct endpoints, all with
+$B=l+2$ odd steps and $h<vB$, where $K\ge e^{r'B}$ for some $r'>r$.
+
+Iterating $p$ times gives $K^p$ distinct endpoints. As in \cite{Ax}, one starts
+at a number $a=(2^q-1)/3$ which first reaches $1$ after $q=\varepsilon m+O(1)$ steps. Since $2^q$ exceeds any
+fixed multiple of $p$ once $m$ is large, the paths cannot meet $1$ earlier, and the
+additive corrections in $3^mb\approx2^n$ are negligible. For all large $m$ and all integers
+$n$ with $|n-vm|\le\varepsilon m$ this produces at least $e^{rm}$ integers $b$, odd
+and prime to $3$, with $\tau(b)=n$ and
+$(1-\eta)2^n\le3^mb\le2^n$.
+
+Since $\log3/\log2$ is irrational, $m$ and $n$ can be chosen within a bounded
+distance of $t=\log X/(v\log2-\log3)$ and $vt$ so that all these $b$ lie in
+$[X,AX)$. Then $n\ge vt-O(1)>c\log(AX)$ for large $X$, and the number of $b$ is at
+least $e^{rt-O(1)}\ge X^\alpha$.
+\end{proof}
+
+\section{Formalization}
+
+The Lean~4 project uses Mathlib and the public development of \cite{Ax} at a
+fixed commit. It imports from \cite{Ax} the word coding, the entropy squeeze,
+uniform flatness, the repair of menus, and the avoidance of early visits to~$1$.
+It adds the real-rate quota, the entropic menu,
+Proposition~\ref{pr:reserve}, multi-branching, and the interval argument
+without loss in the rate. The final statements are
+\begin{itemize}
+\item \file{Extreme.Sharp.slow\_orbit\_count}: Theorem~\ref{th:main};
+\item \file{Extreme.Sharp.uniform\_reserve}: Proposition~\ref{pr:reserve};
+\item \file{Extreme.Sharp.count\_at\_765}: exponent $0.9978$ at $c=7.65$;
+\item \file{Extreme.Sharp.ones\_ratio\_count}: Corollary~\ref{co:ratio}.
+\end{itemize}
+Lean reports only the standard axioms \file{propext}, \file{Classical.choice}
+and \file{Quot.sound} for each.
+
+\section{Limits}
+
+The theorem is a lower bound. We do not prove that $X^{E(c)}$ is also an upper
+bound for the count, and uniform flatness alone does not give one: some
+targets, such as those near $-1$ in the $3$-adic metric, have more cheap words
+than average. Nothing is said about $c\ge\Gamma$, about
+the first $X$ for which the bound holds, or about orbits that might not
+reach~$1$.
+
+\paragraph{Provenance.}
+The argument is a refinement of AxelHu's proof and depends on it. The
+refinement, the Lean code and this text were produced by Claude (Anthropic)
+working for the repository owner. The manuscript has not been
+peer reviewed. On 22 December 2026 we searched Zenodo, arXiv, rStation and
+public repositories, and found no earlier statement of the count with this exponent, on paper or in Lean. Such a search cannot establish priority.
+
+\begin{thebibliography}{99}\small
+\bibitem{AL} D. Applegate and J. C. Lagarias, \emph{Lower bounds for the total
+stopping time of $3x+1$ iterates}, Math. Comp. 72 (2003), 1035--1049.
+\bibitem{Ax} AxelHu, \emph{Collatz-type maps: proofs and Lean formalizations}, commit
+\texttt{45a516a}, December 2026,
+\url{https://github.com/AxelHu/collatz-extreme-stopping-times}.
+\bibitem{EJ} N. El Jaouhari, \emph{Uniform Collatz predecessor counts and conditioned
+residue laws}, preprint, November 2026, \url{https://zenodo.org/records/24143728}.
+\bibitem{EJL} N. El Jaouhari, \emph{Uniform Syracuse atoms in Lean}, theorem
+\texttt{full\_paper\_critical\_slow\_count}, November 2026,
+\url{https://github.com/neljaouh/uniform-syracuse-atoms-lean}.
+\bibitem{GL} A. Garcia-Labiad, \emph{Exact totals and moment spectra for Collatz
+inverse trees}, preprint, version 1, 20 December 2026,
+\url{https://doi.org/10.5281/zenodo.25466522}.
+\bibitem{KL} A. V. Kontorovich and J. C. Lagarias, \emph{Stochastic models for the
+$3x+1$ and $5x+1$ problems}, 2009, \url{https://arxiv.org/abs/0910.1944}.
+\bibitem{Leen} D. Leen, \emph{Extremal stopping-time coefficients for the Collatz map},
+preprint, October 2026, \url{https://doi.org/10.5281/zenodo.23268829}.
+\bibitem{Sk} A. Skryl, \emph{The exact inverse cost and entropy of Collatz paths},
+Theorem~2, commit \texttt{6f250a4}, December 2026,
+\url{https://github.com/skryl/collatz}.
+\bibitem{Wi} M. Winkler, \emph{Moderate deviations and near-critical ones-ratio counts for
+convergent Collatz trajectories}, preprint, December 2026,
+\url{https://zenodo.org/records/25106985}.
+\bibitem{Wren} fourier\_wren (pseudonym), \emph{A window certificate at $W=22$ for Leen's
+extremal stopping-time theorem}, November 2026,
+\url{https://rstation.ai/problems/collatz/papers/154}.
+\bibitem{LW} J. C. Lagarias and A. Weiss, \emph{The $3x+1$ problem: two stochastic
+models}, Ann. Appl. Probab. 2 (1992), 229--261.
+\end{thebibliography}
+\end{document}
