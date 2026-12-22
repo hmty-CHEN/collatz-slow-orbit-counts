@@ -18,6 +18,8 @@ Here `Γ = u/(u log 2 − log 3)`, where `u = 1.6417…` solves `u log u − (u�
 
 The proof is checked in Lean 4 and has no unproved hypotheses. `E(c)` is the exponent that the random walk model of Lagarias and Weiss predicts for this count.
 
+**More generally** (Theorem 3), the same lower bound holds for the integers in every residue class modulo any fixed `q` (there not required to be odd or prime to 3), and for the first visit to any fixed `a ≥ 1` not divisible by 3 in place of 1. For `a = 1` and some unspecified positive exponent, the residue-class result is AxelHu's (`every_class_slow`).
+
 **What is new here:** the explicit statement, a second and fairly short proof, and the formal verification. The key estimate behind it is not new: [Garcia-Labiad](https://doi.org/10.5281/zenodo.25466522) and [Skryl](https://github.com/skryl/collatz) proved versions of it on paper earlier this month. Details are [below](#relation-to-earlier-work).
 
 | `c` | 7.2 | 7.65 | 8 | 10 | 15 | 20 | 30 |
@@ -28,7 +30,7 @@ The proof is checked in Lean 4 and has no unproved hypotheses. `E(c)` is the exp
 
 ## What this does not say
 
-- It does not prove the Collatz conjecture, and says nothing about orbits that might not reach 1.
+- It does not prove the Collatz conjecture, and does not decide whether some orbit fails to reach 1.
 - It is a lower bound. No matching upper bound on the count is proved.
 - The threshold for `X` is not effective, so no explicit starting value is given. The bound is asymptotic. At `X = 2^26` and `c = 7.65` the actual count, 23.6 million, is still below `X^E(c)`, about 64.5 million.
 
@@ -67,7 +69,7 @@ lake build
 lake env lean Audit.lean
 ```
 
-The last command prints the statements and their axioms. Each should list only `propext`, `Classical.choice` and `Quot.sound`.
+[Audit.lean](Audit.lean) restates the theorems with every definition written out, and prints the axioms they use. No others than `propext`, `Classical.choice` and `Quot.sound` should appear.
 
 `python3 exponents.py` prints the floating-point comparison table. It is not part of the proof.
 
@@ -83,6 +85,8 @@ The last command prints the statements and their axioms. Each should list only `
 | [Interval.lean](SlowCounts/Interval.lean) | placement in `[X, AX)` without losing the rate |
 | [Exponent.lean](SlowCounts/Exponent.lean) | `slow_orbit_count`: the main theorem |
 | [Ratio.lean](SlowCounts/Ratio.lean) | `ones_ratio_count`: the count by proportion of odd steps |
+| [Target.lean](SlowCounts/Target.lean), [Progression.lean](SlowCounts/Progression.lean) | `slow_orbit_count_class`: every residue class, any target prime to 3 |
+| [ClassRatio.lean](SlowCounts/ClassRatio.lean) | `ones_ratio_count_class`: the same for the proportion of odd steps |
 | [Numbers.lean](SlowCounts/Numbers.lean) | `count_at_765`: exponent 0.9978 at `c = 7.65` |
 
 The remaining files in `SlowCounts/Quota` are adaptations of AxelHu's modules to the real-rate quota. Each names its source.

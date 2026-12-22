@@ -27,7 +27,8 @@ model of the parity sequence. At $c=7.65$ it is $0.9978$. The count can also
 be deduced on paper from a concurrent theorem of Garcia-Labiad; we give that
 deduction. Our own proof is different. It sharpens one parameter in AxelHu's
 machine-checked argument for extreme stopping times, and it is formalized in
-Lean~4 without unproved assumptions. The result does not bear on whether every
+Lean~4 without unproved assumptions. The same count holds in every residue class and for
+first visits to any fixed number prime to $3$. The result does not bear on whether every
 orbit reaches~$1$.
 \end{abstract}
 
@@ -149,6 +150,22 @@ covered by the corollary. As $\varepsilon\to0$ the loss $1-F(\tfrac12+\varepsilo
 $(4+o(1))\varepsilon^2/\log(4/3)$, the coefficient that \cite{Wi} derives from
 the model.
 
+\begin{theorem}[Residue classes and other targets]\label{th:class}
+Let $a\ge1$ be prime to $3$, let $c,\alpha,A$ be as in Theorem~\ref{th:main}, and let
+$q,h\ge1$. For all sufficiently large $X$ and every residue class modulo $h$ there is a
+time $n$ in that class such that \emph{every} residue class modulo $q$ contains at least
+$X^\alpha$ integers $b\in[X,AX)$ whose orbit visits $a$ for the first time after exactly
+$n$ steps, and $n>c\log b$. The analogue of Corollary~\ref{co:ratio} holds in the same form.
+\end{theorem}
+
+The time $n$ is the same for all classes modulo $q$. If a class modulo $q$ contains an
+integer prime to $6$, one can also take all $b$ in it prime to $6$, by applying the
+theorem modulo $6q$. The condition on $a$ is necessary: if $3\mid a$ and $T^n(b)=a$, then
+$b=2^na$. For $a=1$ and some unspecified $\alpha>0$ the theorem is due to AxelHu
+\cite{Ax}, and the passage to residue classes below is taken from there. On paper, the deduction above with \cite[Theorem 5.1]{GL} gives the exponent $E(c)$ for
+every $a$ prime to $3$ and every odd class modulo $2^i3^j$, if the root $5$ is replaced
+by a number $(2^\ell a-1)/3$ that is prime to $6$ and outside the forward orbit of $a$.
+
 \section{Inverse words}
 
 We use the coding of \cite{Ax}. A word $w$ of length $l$ is a sequence of $l$
@@ -241,11 +258,29 @@ $[X,AX)$. Then $n\ge vt-O(1)>c\log(AX)$ for large $X$, and the number of $b$ is 
 least $e^{rt-O(1)}\ge X^\alpha$.
 \end{proof}
 
+\begin{proof}[Proof of Theorem~\ref{th:class}]
+Start the construction at $(2^\ell a-1)/3$ instead of $(2^q-1)/3$, with $\ell$ such that
+this is an integer prime to $6$ outside the forward orbit of $a$. Such $\ell$ exist
+within a bounded distance of every large number, whether or not $a$ is periodic. No path then meets $a$ early. This gives,
+for all large $m$ and all $n$ near $vm$, at least $e^{rm}$ integers $y$ prime to $6$ with first
+visit to $a$ at time $n$ and $3^my\approx2^na$.
+
+By the entrance lemma of \cite{Ax} there is a time $k$
+depending only on $q$, and for each class a number $d$, such that every $y$ prime to $3$ equals
+$T^k(x)$ for some $x$ in that class with $3^dx=2^ky+O(1)$. Applying it to the integers
+$y$ for $(m-d,n-k)$ gives distinct $x$ in the class with first visit to $a$ at time $n$
+and $3^mx\approx2^na$. The numbers $k$ and $d$ are bounded, so neither the interval
+nor the exponent changes, and one pair $(m,n)$ serves all classes. The clock $n$ can be
+chosen in a given class modulo $h$ because $\log3/\log2$ is irrational. For the proportion of odd terms, the identity for $\log b$ gains the constant
+$\log a\ge0$. The bound for $R$ is unchanged: the only preimage of $1$ is $2$, so for $b>1$
+the orbit does not pass through $1$ before its first visit to $a$.
+\end{proof}
+
 \section{Formalization}
 
 The Lean~4 project uses Mathlib and the public development of \cite{Ax} at a
 fixed commit. It imports from \cite{Ax} the word coding, the entropy squeeze,
-uniform flatness, the repair of menus, and the avoidance of early visits to~$1$.
+uniform flatness, the repair of menus, the avoidance of early visits to~$1$, and the entrance lemma.
 It adds the real-rate quota, the entropic menu,
 Proposition~\ref{pr:reserve}, multi-branching, and the interval argument
 without loss in the rate. The final statements are
@@ -253,7 +288,11 @@ without loss in the rate. The final statements are
 \item \file{Extreme.Sharp.slow\_orbit\_count}: Theorem~\ref{th:main};
 \item \file{Extreme.Sharp.uniform\_reserve}: Proposition~\ref{pr:reserve};
 \item \file{Extreme.Sharp.count\_at\_765}: exponent $0.9978$ at $c=7.65$;
-\item \file{Extreme.Sharp.ones\_ratio\_count}: Corollary~\ref{co:ratio}.
+\item \file{Extreme.Sharp.ones\_ratio\_count}: Corollary~\ref{co:ratio};
+\item \file{Extreme.Sharp.slow\_orbit\_count\_class}: Theorem~\ref{th:class};
+\item \file{Extreme.Sharp.slow\_orbit\_count\_unit\_class}: the same with $b$ prime to $6$;
+\item \file{Extreme.Sharp.ones\_ratio\_count\_class}: the proportion of odd terms in
+Theorem~\ref{th:class}.
 \end{itemize}
 Lean reports only the standard axioms \file{propext}, \file{Classical.choice}
 and \file{Quot.sound} for each.
@@ -264,8 +303,7 @@ The theorem is a lower bound. We do not prove that $X^{E(c)}$ is also an upper
 bound for the count, and uniform flatness alone does not give one: some
 targets, such as those near $-1$ in the $3$-adic metric, have more cheap words
 than average. Nothing is said about $c\ge\Gamma$, about
-the first $X$ for which the bound holds, or about orbits that might not
-reach~$1$.
+the first $X$ for which the bound holds, or about whether some orbit fails to reach~$1$.
 
 \paragraph{Provenance.}
 The argument is a refinement of AxelHu's proof and depends on it. The
