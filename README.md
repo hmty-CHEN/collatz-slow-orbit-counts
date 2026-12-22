@@ -4,15 +4,15 @@ For the shortcut Collatz map `T(n) = n/2` (even), `(3n+1)/2` (odd), let `τ(n)` 
 
 **Theorem.** Let `2/log(4/3) = 6.952… ≤ c < Γ = 41.677…` and put
 
-$$
+```math
 E(c)=1-c\,\bigl(\log 2-H(\theta)\bigr),\qquad \theta=\frac{\log 2-1/c}{\log 3},
-$$
+```
 
 with `H` the natural binary entropy. For every `α < E(c)`, every `A > 1` and every sufficiently large `X`, the interval `[X, AX)` contains at least `X^α` odd integers `b`, not divisible by 3, with
 
-$$
+```math
 c\log b<\tau(b)<\infty .
-$$
+```
 
 Here `Γ = u/(u log 2 − log 3)`, where `u = 1.6417…` solves `u log u − (u−1) log(u−1) = log 3`.
 
